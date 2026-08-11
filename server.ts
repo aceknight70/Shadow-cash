@@ -574,6 +574,17 @@ app.post(['/api/admin/unlock-voucher', '/admin/unlock-voucher'], async (req, res
   }
 });
 
+// Global Express error handler ensuring JSON responses for all errors
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error('Unhandled server error:', err);
+  res.status(500).json({ error: err?.message || 'Internal server error' });
+});
+
+// Fallback JSON for unmatched /api routes
+app.all('/api/*', (req, res) => {
+  res.status(404).json({ error: `API route ${req.originalUrl} not found.` });
+});
+
 // --- Vite Middleware Integration for Dev & Production ---
 export default app;
 

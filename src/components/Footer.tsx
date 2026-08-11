@@ -8,7 +8,7 @@ export const Footer: React.FC = () => {
         {/* Core Branding Mandate */}
         <div>
           <p className="text-sm font-bold text-stone-900 tracking-wide">
-            Designed by Favour, SDG Innovator, mentored by ESGMC. Administered by Delta SDGs.
+            Designed by Frieda, SDG Innovator, mentored by ESGMC. Administered by Delta SDGs.
           </p>
           <p className="text-xs text-stone-500 mt-0.5 flex items-center justify-center md:justify-start gap-1 font-medium">
             <MapPin className="w-3.5 h-3.5 text-sky-700" />
