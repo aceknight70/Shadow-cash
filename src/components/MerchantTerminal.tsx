@@ -337,7 +337,7 @@ export const MerchantTerminal: React.FC<MerchantTerminalProps> = ({
                     ₦{currentMerchant.pending_balance.toLocaleString()}
                   </p>
                   <p className="text-2xs text-amber-800 mt-1">
-                    Settles automatically on daily batch cycle into {currentMerchant.bank_name} ({currentMerchant.account_number})
+                    Settles automatically on the daily batch cycle to your linked account
                   </p>
                 </div>
 

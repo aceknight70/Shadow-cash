@@ -365,7 +365,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <div className="text-2xs text-stone-500 flex justify-between border-t border-stone-200 pt-2 font-sans">
                     <span>Role: <strong className="text-stone-800 font-bold">{p.role}</strong></span>
-                    <span>Bank: <strong className="text-stone-800 font-bold">{p.bank_name}</strong> ({p.account_number})</span>
+                    <span>Bank: <strong className="text-stone-800 font-bold">Linked Account</strong></span>
                   </div>
                 </div>
               ))}
@@ -438,7 +438,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </td>
                       <td className="p-3 font-black text-stone-900">₦{s.amount_settled.toLocaleString()}</td>
                       <td className="p-3 text-2xs text-stone-600 font-sans">
-                        {s.bank_name} ({s.account_number})
+                        Settled to Linked Account
                       </td>
                       <td className="p-3 font-sans">
                         <span className="px-2 py-0.5 rounded text-2xs font-bold bg-sky-100 text-sky-900 border border-sky-300">

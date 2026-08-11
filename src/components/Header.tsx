@@ -31,7 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
               <h1 className="text-xl font-extrabold text-white tracking-tight">ShadowCash</h1>
               <span className="bg-sky-900 text-sky-200 text-2xs font-bold px-2 py-0.5 rounded-full border border-sky-700/80 flex items-center gap-1">
                 <Radio className="w-2.5 h-2.5 animate-pulse text-sky-300" />
-                Delta Market Rail
+                Delta SDGs Market Rail
               </span>
             </div>
             <p className="text-xs text-sky-200/80">

@@ -84,6 +84,28 @@ export const BuyerTerminal: React.FC<BuyerTerminalProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Talk to Delta SDGs Support Section */}
+      <div className="bg-gradient-to-r from-sky-900 to-blue-950 text-white rounded-2xl p-5 shadow-sm border border-sky-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 bg-sky-800/90 text-sky-200 rounded-lg border border-sky-700">
+                <HelpCircle className="w-5 h-5 text-amber-300" />
+              </span>
+              <h3 className="text-lg font-extrabold text-white">Talk to Delta SDGs</h3>
+            </div>
+            <p className="text-xs text-sky-100/90 leading-relaxed max-w-2xl font-medium">
+              Delta SDGs stands behind every transaction on the ShadowCash market rail. If something goes wrong with a payment, voucher validation, or cash settlement, contact Delta SDGs support directly.
+            </p>
+          </div>
+          <div className="bg-sky-950/80 border border-sky-700/80 rounded-xl p-3 text-center shrink-0">
+            <p className="text-2xs text-sky-300 uppercase font-bold tracking-wider">Delta SDGs Support Helpline</p>
+            <p className="text-base font-mono font-black text-amber-300 mt-0.5">0800-DELTA-SDGS</p>
+            <p className="text-2xs text-sky-200/80 mt-0.5">+234 800 33582 7347 (Toll-Free)</p>
+          </div>
+        </div>
+      </div>
+
       {/* Buyer Context Banner */}
       <div className="bg-white border border-stone-200 rounded-2xl p-5 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
