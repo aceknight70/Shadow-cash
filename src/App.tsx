@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { DatabaseState, Partner, Voucher, Redemption } from './types';
+import { supabase } from './lib/supabase';
 import { Header, ActiveTab } from './components/Header';
 import { Footer } from './components/Footer';
 import { AgentTerminal } from './components/AgentTerminal';
@@ -19,16 +20,171 @@ export default function App() {
   const fetchDatabase = useCallback(async () => {
     setIsLoading(true);
     setGlobalError(null);
+    let loadedState: DatabaseState | null = null;
+
+    // 1. Try server backend endpoint
     try {
       const res = await fetch('/api/database');
-      if (!res.ok) throw new Error('Failed to load database state');
-      const data = await res.json();
-      setDbState(data);
-    } catch (err: any) {
-      setGlobalError(err.message || 'Error connecting to ShadowCash backend server.');
-    } finally {
-      setIsLoading(false);
+      if (res.ok) {
+        loadedState = await res.json();
+      }
+    } catch (e) {
+      console.warn('Backend server endpoint unreachable, trying client-side Supabase query...');
     }
+
+    // 2. Fallback: Query Supabase directly from client if server endpoint failed
+    if (!loadedState) {
+      try {
+        const [agentsRes, merchantsRes, vouchersRes, redemptionsRes, settlementsRes] = await Promise.all([
+          supabase.from('scm_agents').select('*'),
+          supabase.from('scm_merchants').select('*'),
+          supabase.from('scm_vouchers').select('*').order('created_at', { ascending: false }),
+          supabase.from('scm_redemptions').select('*').order('created_at', { ascending: false }),
+          supabase.from('scm_settlements').select('*').order('created_at', { ascending: false }),
+        ]);
+
+        const agents = agentsRes.data || [];
+        const merchants = merchantsRes.data || [];
+        const vouchers = vouchersRes.data || [];
+        const redemptions = redemptionsRes.data || [];
+        const settlements = settlementsRes.data || [];
+
+        const partners: Partner[] = [
+          ...agents.map(a => ({
+            id: a.id,
+            name: a.business_name || 'Delta Agent Hub',
+            phone: a.agent_phone || '+2348000000000',
+            partner_type: 'Moniepoint' as const,
+            role: 'AGENT' as const,
+            pos_terminal_id: a.money_point_pos_id || 'MP-DL-000',
+            location: a.location || 'Delta Market',
+            pending_balance: 0,
+            total_settled: 0,
+            created_at: new Date().toISOString(),
+            is_active: a.status === 'active',
+            bank_name: 'Moniepoint MFB',
+            account_number: 'Linked Account',
+          })),
+          ...merchants.map(m => ({
+            id: m.id,
+            name: `Merchant (${m.merchant_phone})`,
+            phone: m.merchant_phone,
+            partner_type: 'PalmPay' as const,
+            role: 'MERCHANT' as const,
+            pos_terminal_id: `POS-${m.id.substring(0, 6).toUpperCase()}`,
+            location: m.location || 'Delta Market',
+            pending_balance: Number(m.pending_balance || 0),
+            total_settled: 0,
+            created_at: m.created_at || new Date().toISOString(),
+            is_active: true,
+            bank_name: 'PalmPay MFB',
+            account_number: 'Linked Account',
+          })),
+        ];
+
+        const formattedVouchers: Voucher[] = vouchers.map(v => ({
+          id: v.id,
+          voucher_code_id: v.id,
+          buyer_phone: v.buyer_phone,
+          initial_amount: Number(v.original_value || 0),
+          balance: Number(v.current_balance || 0),
+          status: (v.status || 'active').toUpperCase() as any,
+          issuing_agent_id: v.agent_id,
+          issuing_terminal_id: 'MP-DL-801',
+          failed_attempts: 0,
+          created_at: v.created_at,
+          expires_at: v.expires_at || new Date(Date.now() + 86400000 * 30).toISOString(),
+        }));
+
+        const formattedRedemptions: Redemption[] = redemptions.map(r => ({
+          id: r.id,
+          voucher_id: r.voucher_id,
+          voucher_code_id: r.voucher_id,
+          merchant_id: r.merchant_id,
+          merchant_name: `Merchant ${r.merchant_id.substring(0, 8)}`,
+          merchant_terminal_id: 'PP-MC-201',
+          amount_spent: Number(r.amount || 0),
+          previous_balance: Number(r.balance_after || 0) + Number(r.amount || 0),
+          new_balance: Number(r.balance_after || 0),
+          channel: 'POS_KEYPAD' as const,
+          merchant_sms_sent: true,
+          created_at: r.created_at,
+        }));
+
+        const formattedSettlements = settlements.map(s => ({
+          id: s.id,
+          batch_reference: `SETTLE-${s.id.substring(0, 8).toUpperCase()}`,
+          merchant_id: s.merchant_id,
+          merchant_name: `Merchant ${s.merchant_id.substring(0, 8)}`,
+          partner_type: 'PalmPay' as const,
+          amount_settled: Number(s.total_amount || 0),
+          bank_name: 'Settled to Linked Account',
+          account_number: 'Linked Account',
+          status: (s.status || 'COMPLETED').toUpperCase() as any,
+          settled_at: s.paid_at || s.settlement_date || new Date().toISOString(),
+        }));
+
+        if (partners.length > 0) {
+          loadedState = {
+            partners,
+            vouchers: formattedVouchers,
+            redemptions: formattedRedemptions,
+            scm_settlements: formattedSettlements,
+            fraud_logs: [],
+            sms_notifications: [],
+          };
+        }
+      } catch (err) {
+        console.warn('Direct Supabase query failed:', err);
+      }
+    }
+
+    // 3. Fallback default initial state if Supabase environment variables are missing or not set up yet
+    if (!loadedState) {
+      loadedState = {
+        partners: [
+          {
+            id: '11111111-1111-1111-1111-111111111111',
+            name: 'Effurun Market Delta Agent',
+            phone: '+2348031112233',
+            partner_type: 'Moniepoint',
+            role: 'AGENT',
+            pos_terminal_id: 'MP-DL-801',
+            location: 'Effurun Market, Delta State',
+            pending_balance: 0,
+            total_settled: 0,
+            created_at: new Date().toISOString(),
+            is_active: true,
+            bank_name: 'Moniepoint MFB',
+            account_number: 'Linked Account',
+          },
+          {
+            id: '33333333-3333-3333-3333-333333333333',
+            name: 'Ginuwa Market Merchant',
+            phone: '+2348027778899',
+            partner_type: 'PalmPay',
+            role: 'MERCHANT',
+            pos_terminal_id: 'POS-333333',
+            location: 'Shed 44, Ginuwa Market, Delta State',
+            pending_balance: 0,
+            total_settled: 0,
+            created_at: new Date().toISOString(),
+            is_active: true,
+            bank_name: 'PalmPay MFB',
+            account_number: 'Linked Account',
+          }
+        ],
+        vouchers: [],
+        redemptions: [],
+        scm_settlements: [],
+        fraud_logs: [],
+        sms_notifications: [],
+      };
+      setGlobalError('Station notice: Connecting to Supabase database. Add VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in your Vercel project environment settings to sync live DB tables.');
+    }
+
+    setDbState(loadedState);
+    setIsLoading(false);
   }, []);
 
   useEffect(() => {

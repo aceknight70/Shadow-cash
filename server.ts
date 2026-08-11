@@ -93,7 +93,7 @@ async function ensureSeedData() {
 // -------------------------------------------------------------
 
 // 1. Get entire database state from Supabase
-app.get('/api/database', async (req, res) => {
+app.get(['/api/database', '/database'], async (req, res) => {
   try {
     await ensureSeedData();
 
@@ -285,8 +285,7 @@ const handleIssueVoucher = async (req: express.Request, res: express.Response) =
   }
 };
 
-app.post('/api/edge/issue-voucher', handleIssueVoucher);
-app.post('/api/issue-voucher', handleIssueVoucher);
+app.post(['/api/edge/issue-voucher', '/edge/issue-voucher', '/api/issue-voucher', '/issue-voucher'], handleIssueVoucher);
 
 // 3. EDGE FUNCTION 2 — redeem-voucher
 const handleRedeemVoucher = async (req: express.Request, res: express.Response) => {
@@ -432,12 +431,10 @@ const handleRedeemVoucher = async (req: express.Request, res: express.Response) 
   }
 };
 
-app.post('/api/edge/verify-redemption', handleRedeemVoucher);
-app.post('/api/edge/redeem-voucher', handleRedeemVoucher);
-app.post('/api/redeem-voucher', handleRedeemVoucher);
+app.post(['/api/edge/verify-redemption', '/edge/verify-redemption', '/api/edge/redeem-voucher', '/edge/redeem-voucher', '/api/redeem-voucher', '/redeem-voucher'], handleRedeemVoucher);
 
 // 4. Query Voucher by Code ID (Read-only, public lookup)
-app.get('/api/vouchers/query/:code', async (req, res) => {
+app.get(['/api/vouchers/query/:code', '/vouchers/query/:code'], async (req, res) => {
   const code = req.params.code.trim().toUpperCase();
   try {
     const { data: voucher, error } = await supabase
@@ -466,7 +463,7 @@ app.get('/api/vouchers/query/:code', async (req, res) => {
 });
 
 // 5. Run Daily Settlement Batch (Admin Action)
-app.post('/api/edge/run-settlement', async (req, res) => {
+app.post(['/api/edge/run-settlement', '/edge/run-settlement'], async (req, res) => {
   try {
     const { data: merchants } = await supabase
       .from('scm_merchants')
@@ -510,7 +507,7 @@ app.post('/api/edge/run-settlement', async (req, res) => {
 });
 
 // 6. Register new POS partner in Supabase
-app.post('/api/partners', async (req, res) => {
+app.post(['/api/partners', '/partners'], async (req, res) => {
   const { name, phone, location, role } = req.body;
   try {
     if (role === 'AGENT' || role === 'BOTH') {
@@ -551,7 +548,7 @@ app.post('/api/partners', async (req, res) => {
 });
 
 // 7. Admin unlock voucher in Supabase
-app.post('/api/admin/unlock-voucher', async (req, res) => {
+app.post(['/api/admin/unlock-voucher', '/admin/unlock-voucher'], async (req, res) => {
   const { voucher_code_id } = req.body;
   try {
     const { data: voucher } = await supabase
