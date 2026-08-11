@@ -1,0 +1,6 @@
+{
+  "name": "ShadowCash",
+  "description": "Voucher rail prototype for cash-in/cash-out markets in Warri, Delta State, powering POS Cash Partners, offline buyers, and ESGMC oversight.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
